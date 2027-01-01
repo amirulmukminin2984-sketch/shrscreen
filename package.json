@@ -1,0 +1,9 @@
+{
+  "name": "imirror-studio",
+  "version": "1.0.0",
+  "description": "iPhone mirroring launcher and control dashboard for Windows 11",
+  "main": "src/main.cjs",
+  "scripts": {"start": "electron .", "dist": "electron-builder --win portable"},
+  "devDependencies": {"electron": "^34.0.0", "electron-builder": "^25.1.8"},
+  "build": {"appId": "id.imirror.studio", "productName": "iMirror Studio", "files": ["src/**/*", "package.json"], "win": {"target": ["portable"]}}
+}

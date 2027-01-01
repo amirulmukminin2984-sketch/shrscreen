@@ -1,0 +1,11 @@
+const $=id=>document.getElementById(id); const toast=(m)=>{const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3500)};
+let state={};
+function render(s){state=s;const c=s.config||{};$('usbStatus').textContent=s.usb?'Berjalan':'Tidak aktif';$('wifiStatus').textContent=s.wifi?'Berjalan':'Tidak aktif';$('usbTag').textContent=s.usb?'RUNNING':'OFFLINE';$('wifiTag').textContent=s.wifi?'RUNNING':'OFFLINE';$('usbPath').textContent=c.usbExe||'Engine belum dipilih';$('wifiPath').textContent=c.airplayExe||'Engine belum dipilih';$('resolution').value=c.resolution||'1920x1080';$('fps').value=c.fps||'30';$('folder').value=c.saveDir||'';}
+async function refresh(){render(await window.imirror.state())}
+$('pickUsb').onclick=async()=>{const c=await window.imirror.pickExe('usb');if(c)refresh()};$('pickWifi').onclick=async()=>{const c=await window.imirror.pickExe('wifi');if(c)refresh()};
+$('startUsb').onclick=async()=>{const r=await window.imirror.startUsb();toast(r.ok?'USB engine dibuka. Ikuti petunjuk di jendela aplikasi.':r.error);refresh()};$('startWifi').onclick=async()=>{await save();const r=await window.imirror.startWifi();toast(r.ok?'AirPlay receiver dibuka. Pilih namanya dari menu Screen Mirroring iPhone.':r.error);refresh()};
+$('stopUsb').onclick=async()=>{await window.imirror.stop('usb');toast('Perintah hentikan USB dikirim.');refresh()};$('stopWifi').onclick=async()=>{await window.imirror.stop('wifi');toast('Perintah hentikan AirPlay dikirim.');refresh()};
+async function save(){const c=await window.imirror.settings({resolution:$('resolution').value,fps:$('fps').value});render({config:c,usb:!!state.usb,wifi:!!state.wifi});toast('Pengaturan disimpan.')};$('saveSettings').onclick=save;
+$('pickFolder').onclick=async()=>{await window.imirror.pickFolder();refresh()};$('folderBtn').onclick=()=>window.imirror.openFolder();$('shot').onclick=async()=>{const r=await window.imirror.screenshot();toast(r.ok?'Screenshot tersimpan: '+r.file:r.error)};
+$('recordInfo').onclick=()=>toast('Pada jendela AirPlay-Windows, tekan R untuk mulai atau menghentikan rekaman MP4.');$('fullInfo').onclick=()=>toast('Pada jendela AirPlay-Windows, tekan F11 atau F untuk fullscreen; Esc untuk keluar.');
+window.imirror.onStatus(render);refresh();
